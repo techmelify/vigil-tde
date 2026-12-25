@@ -4,6 +4,20 @@
 
 ---
 
+## Screenshots
+
+### Overview Dashboard
+![Threat Detection Engine Overview Dashboard](docs/screenshots/dashboard-overview.png)
+
+### Investigation Timeline & Triage Drawer
+![Investigation Timeline Drawer](docs/screenshots/investigation-timeline.png)
+
+| Custom Detection Rules | Threat Intelligence Feed |
+| :---: | :---: |
+| ![Custom Detection Rules](docs/screenshots/custom-rules.png) | ![Threat Intelligence Feed](docs/screenshots/threat-intel.png) |
+
+---
+
 ## Architecture Pipeline
 
 ```
