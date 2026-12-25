@@ -1,0 +1,6 @@
+{"ts": 1766658001.0, "uid": "Cscan01", "id.orig_h": "203.0.113.77", "id.orig_p": 44100, "id.resp_h": "10.0.1.10", "id.resp_p": 21, "proto": "tcp", "conn_state": "S0", "sensor": "zeek-dmz-01"}
+{"ts": 1766658004.0, "uid": "Cscan02", "id.orig_h": "203.0.113.77", "id.orig_p": 44101, "id.resp_h": "10.0.1.10", "id.resp_p": 22, "proto": "tcp", "conn_state": "S0", "sensor": "zeek-dmz-01"}
+{"ts": 1766658007.0, "uid": "Cscan03", "id.orig_h": "203.0.113.77", "id.orig_p": 44102, "id.resp_h": "10.0.1.10", "id.resp_p": 80, "proto": "tcp", "conn_state": "S0", "sensor": "zeek-dmz-01"}
+{"ts": 1766658010.0, "uid": "Cscan04", "id.orig_h": "203.0.113.77", "id.orig_p": 44103, "id.resp_h": "10.0.1.10", "id.resp_p": 443, "proto": "tcp", "conn_state": "S0", "sensor": "zeek-dmz-01"}
+{"ts": 1766658013.0, "uid": "Cscan05", "id.orig_h": "203.0.113.77", "id.orig_p": 44104, "id.resp_h": "10.0.1.10", "id.resp_p": 3389, "proto": "tcp", "conn_state": "S0", "sensor": "zeek-dmz-01"}
+{"ts": 1766658025.0, "uid": "Cdns01", "id.orig_h": "10.0.0.25", "id.orig_p": 53120, "id.resp_h": "8.8.8.8", "id.resp_p": 53, "proto": "udp", "query": "a9f8k2m7q4x1z6p3w8n5v2b7c9d4e6f1.update-telemetry-sync.example", "qtype_name": "TXT", "rcode_name": "NOERROR", "sensor": "zeek-dmz-01"}

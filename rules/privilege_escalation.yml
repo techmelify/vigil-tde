@@ -1,0 +1,23 @@
+id: privilege_escalation
+title: Suspicious Sudo / Privilege Escalation
+description: High-risk sudo command or unauthorized root shell invocation detected on a Linux host.
+enabled: true
+rule_type: single
+category: Privilege Escalation
+severity: high
+source_types:
+  - linux_auth
+match:
+  event_type: privilege_escalation
+  command_line__regex:
+    - "(/bin/bash|/bin/sh|chmod\\s+\\+s|nc\\s+-e|python.*-c|cat\\s+/etc/shadow|visudo|usermod\\s+-aG\\s+sudo)"
+mitre_tactic: Privilege Escalation
+mitre_technique: T1548.003
+recommended_actions:
+  - Verify whether this administrative action aligns with an approved change ticket.
+  - Audit /etc/sudoers and recently modified setuid binaries on the host.
+  - Review preceding SSH login events for the executing user.
+tags:
+  - linux
+  - sudo
+  - privesc

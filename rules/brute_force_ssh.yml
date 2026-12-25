@@ -1,0 +1,26 @@
+id: brute_force_ssh
+title: Multiple Failed Login Attempts
+description: Repeated SSH authentication failures detected from a single source IP within a short window.
+enabled: true
+rule_type: threshold
+category: Brute Force
+severity: high
+source_types:
+  - linux_auth
+match:
+  event_type: auth_login
+  outcome: failure
+group_by:
+  - src_ip
+threshold: 5
+window_seconds: 180
+mitre_tactic: Credential Access
+mitre_technique: T1110.001
+recommended_actions:
+  - Block or rate-limit the source IP at the perimeter firewall or fail2ban.
+  - Verify whether the targeted accounts use SSH key-only authentication.
+  - Check for any subsequent successful login from the same IP.
+tags:
+  - ssh
+  - brute_force
+  - credential_access

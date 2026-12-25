@@ -1,0 +1,24 @@
+id: suspicious_powershell
+title: Suspicious PowerShell Execution
+description: Detected encoded, hidden, or download-cradle PowerShell command line commonly used in malware staging.
+enabled: true
+rule_type: single
+category: Malware
+severity: medium
+source_types:
+  - endpoint
+  - wazuh
+match:
+  command_line__regex:
+    - "powershell.*(-enc|-encodedcommand|frombase64string|downloadstring|iex\\b|invoke-expression|-w\\s+hidden)"
+    - "pwsh.*(-enc|invoke-webrequest.*\\|\\s*iex)"
+mitre_tactic: Execution
+mitre_technique: T1059.001
+recommended_actions:
+  - Decode the Base64 payload in an isolated sandbox to identify dropped artifacts.
+  - Inspect parent process lineage and outbound network connections on the host.
+  - Quarantine the endpoint if unauthorized execution is confirmed.
+tags:
+  - powershell
+  - execution
+  - endpoint

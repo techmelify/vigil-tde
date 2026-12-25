@@ -1,0 +1,23 @@
+id: dns_tunneling_anomaly
+title: Suspected DNS Tunneling / DGA Activity
+description: High-entropy, unusually long DNS query subdomain detected via behavioral analytics.
+enabled: true
+rule_type: single
+category: Reconnaissance
+severity: medium
+source_types:
+  - zeek
+match:
+  event_type: dns_query
+  meta.dns_entropy__gte: 3.6
+  meta.subdomain_length__gte: 24
+mitre_tactic: Exfiltration
+mitre_technique: T1048.003
+recommended_actions:
+  - Inspect DNS query volume and TXT record responses for the queried root domain.
+  - Sinkhole or block the suspicious domain at the recursive resolver.
+  - Investigate the originating internal endpoint for tunneling clients.
+tags:
+  - dns
+  - entropy
+  - exfiltration

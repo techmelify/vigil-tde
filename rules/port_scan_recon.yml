@@ -1,0 +1,26 @@
+id: port_scan_recon
+title: Network Port Scan Detected
+description: Single source IP probed multiple distinct destination ports in a short time window.
+enabled: true
+rule_type: distinct_threshold
+category: Reconnaissance
+severity: medium
+source_types:
+  - zeek
+match:
+  event_type: network_connection
+group_by:
+  - src_ip
+distinct_field: dst_port
+threshold: 5
+window_seconds: 120
+mitre_tactic: Discovery
+mitre_technique: T1046
+recommended_actions:
+  - Confirm whether the source IP belongs to an authorized vulnerability scanner.
+  - Restrict exposed ports via security groups or host-based firewalls.
+  - Monitor the source IP for follow-on exploitation attempts.
+tags:
+  - recon
+  - port_scan
+  - zeek

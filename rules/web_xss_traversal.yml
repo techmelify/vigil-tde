@@ -1,0 +1,22 @@
+id: web_xss_traversal
+title: Web XSS or Path Traversal Probe
+description: Detected cross-site scripting (XSS) or directory traversal pattern in incoming HTTP requests.
+enabled: true
+rule_type: single
+category: Web Attack
+severity: medium
+source_types:
+  - web_access
+  - zeek
+match:
+  url__regex:
+    - "(<script|javascript:|onerror=|\\.\\./\\.\\.|/etc/passwd|/proc/self/environ)"
+mitre_tactic: Initial Access
+mitre_technique: T1190
+recommended_actions:
+  - Verify whether the web application returned 200 OK with sensitive file content.
+  - Sanitize user-supplied parameters and enforce Content-Security-Policy headers.
+tags:
+  - web
+  - xss
+  - traversal

@@ -1,0 +1,23 @@
+id: web_sqli_attack
+title: SQL Injection Attempt
+description: HTTP request URL contains classic SQL injection payloads such as UNION SELECT or tautology expressions.
+enabled: true
+rule_type: single
+category: Web Attack
+severity: high
+source_types:
+  - web_access
+  - zeek
+match:
+  url__regex:
+    - "(\\bunion\\b\\s+\\bselect\\b|\\bor\\b\\s+1=1|'\\s*or\\s*'|sleep\\(\\d+\\)|waitfor\\s+delay|information_schema)"
+mitre_tactic: Initial Access
+mitre_technique: T1190
+recommended_actions:
+  - Inspect web server responses and database logs for unexpected data exfiltration.
+  - Deploy WAF signatures and verify parameterized queries on the targeted endpoint.
+  - Block the offending client IP if malicious probing continues.
+tags:
+  - web
+  - sqli
+  - owasp

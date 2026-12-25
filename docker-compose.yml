@@ -1,0 +1,15 @@
+services:
+  tde:
+    build: .
+    container_name: threat-detection-engine
+    ports:
+      - "8000:8000"
+      - "5514:5514/udp"
+    environment:
+      - TDE_SYSLOG_ENABLED=true
+      - TDE_SEED_ON_EMPTY=true
+    volumes:
+      - ./data:/app/data
+      - ./rules:/app/rules
+      - ./feeds:/app/feeds
+    restart: unless-stopped

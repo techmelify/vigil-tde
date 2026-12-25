@@ -1,0 +1,33 @@
+id: brute_force_then_success
+title: Brute Force Followed by Successful Login
+description: Correlated sequence of repeated failed SSH logins followed by a successful authentication from the same IP.
+enabled: true
+rule_type: sequence
+category: Brute Force
+severity: critical
+source_types:
+  - linux_auth
+group_by:
+  - src_ip
+window_seconds: 300
+stages:
+  - name: failed_logins
+    min_count: 3
+    match:
+      action__in:
+        - ssh_login_failed
+        - ssh_invalid_user
+  - name: successful_login
+    min_count: 1
+    match:
+      action: ssh_login_success
+mitre_tactic: Initial Access
+mitre_technique: T1078
+recommended_actions:
+  - Immediately revoke active sessions and rotate credentials for the compromised user.
+  - Isolate the affected host and inspect sudo/command history for post-exploitation.
+  - Add the source IP to the perimeter blocklist and threat intelligence feed.
+tags:
+  - correlation
+  - compromise
+  - ssh

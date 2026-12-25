@@ -1,0 +1,84 @@
+{
+  "feed_name": "Built-in Local Threat Intelligence Feed",
+  "updated": "2026-12-25T00:00:00Z",
+  "note": "Documentation/TEST-NET and RFC5737 style safe sample indicators plus synthetic domains/hashes for offline testing.",
+  "indicators": [
+    {
+      "indicator": "198.51.100.42",
+      "ioc_type": "ip",
+      "threat_type": "c2_server",
+      "reputation_score": 96,
+      "confidence": 94,
+      "source": "otx_sample",
+      "actor": "APT-Sim-RedFox",
+      "description": "Simulated Command-and-Control relay IP observed in multi-stage intrusion tests.",
+      "tags": ["c2", "botnet"]
+    },
+    {
+      "indicator": "203.0.113.77",
+      "ioc_type": "ip",
+      "threat_type": "scanner_bruteforce",
+      "reputation_score": 88,
+      "confidence": 90,
+      "source": "abuseipdb_sample",
+      "actor": "Unknown",
+      "description": "High-volume SSH credential stuffing and port scanning source.",
+      "tags": ["ssh", "scanner"]
+    },
+    {
+      "indicator": "192.0.2.91",
+      "ioc_type": "ip",
+      "threat_type": "malware_dropper",
+      "reputation_score": 92,
+      "confidence": 91,
+      "source": "urlhaus_sample",
+      "actor": "SimLoader",
+      "description": "Simulated payload staging server distributing malicious scripts.",
+      "tags": ["malware", "dropper"]
+    },
+    {
+      "indicator": "update-telemetry-sync.example",
+      "ioc_type": "domain",
+      "threat_type": "c2_domain",
+      "reputation_score": 94,
+      "confidence": 92,
+      "source": "otx_sample",
+      "actor": "APT-Sim-RedFox",
+      "description": "Known malicious C2 beacon domain used in simulation scenarios.",
+      "tags": ["c2", "dns"]
+    },
+    {
+      "indicator": "cdn-assets-verify.example",
+      "ioc_type": "domain",
+      "threat_type": "phishing",
+      "reputation_score": 85,
+      "confidence": 87,
+      "source": "openphish_sample",
+      "actor": "Unknown",
+      "description": "Simulated credential harvesting domain.",
+      "tags": ["phishing"]
+    },
+    {
+      "indicator": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ioc_type": "hash",
+      "threat_type": "ransomware_payload",
+      "reputation_score": 98,
+      "confidence": 95,
+      "source": "malwarebazaar_sample",
+      "actor": "SimCrypt",
+      "description": "Sample flagged SHA-256 indicator for offline endpoint hash matching tests.",
+      "tags": ["malware", "hash"]
+    },
+    {
+      "indicator": "185.220.101.15",
+      "ioc_type": "ip",
+      "threat_type": "tor_exit_node",
+      "reputation_score": 76,
+      "confidence": 88,
+      "source": "tor_exit_feed_sample",
+      "actor": null,
+      "description": "Sample anonymized exit node IP frequently abused for web application probing.",
+      "tags": ["tor", "web_probe"]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+id: c2_beaconing_intel
+title: Threat Intel Indicator Match (C2 / Malicious IP)
+description: Network or endpoint event matched a known malicious indicator in the threat intelligence feed.
+enabled: true
+rule_type: single
+category: Threat Intel
+severity: high
+source_types: []
+match:
+  meta.intel_hit: true
+mitre_tactic: Command and Control
+mitre_technique: T1071
+recommended_actions:
+  - Block the matched IP or domain at DNS/firewall egress controls.
+  - Trace all internal hosts communicating with this indicator over the past 24 hours.
+  - Escalate to incident response if bidirectional payload transfer occurred.
+tags:
+  - threat_intel
+  - c2
+  - ioc
