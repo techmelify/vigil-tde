@@ -1,13 +1,15 @@
-# Threat Detection Engine
+# Vigil TDE
 
-**Turn security events into intelligence.** A real-time, self-contained **Threat Detection Engine (mini-SIEM)** built in Python that collects, parses, normalizes, correlates, enriches, alerts on, and lets you investigate security events through a dark-mode SOC dashboard.
+[![CI](https://github.com/techmelify/vigil-tde/actions/workflows/ci.yml/badge.svg)](https://github.com/techmelify/vigil-tde/actions/workflows/ci.yml)
+
+**Turn security events into intelligence.** Vigil TDE is a lightweight, real-time **Threat Detection Engine (mini-SIEM)** built in Python that collects, parses, normalizes, correlates, enriches, alerts on, and lets you investigate security events through a dark-mode SOC dashboard.
 
 ---
 
 ## Screenshots
 
 ### Overview Dashboard
-![Threat Detection Engine Overview Dashboard](docs/screenshots/dashboard-overview.png)
+![Vigil TDE Overview Dashboard](docs/screenshots/dashboard-overview.png)
 
 ### Investigation Timeline & Triage Drawer
 ![Investigation Timeline Drawer](docs/screenshots/investigation-timeline.png)

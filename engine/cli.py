@@ -1,4 +1,4 @@
-"""Command-line interface for the Threat Detection Engine."""
+"""Command-line interface for Vigil TDE (Threat Detection Engine)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from engine.simulator import SCENARIOS
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Threat Detection Engine CLI")
+    parser = argparse.ArgumentParser(description="Vigil TDE — Threat Detection Engine CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     serve_p = sub.add_parser("serve", help="Start the real-time API server and dashboard")

@@ -49,4 +49,4 @@ def test_api_end_to_end(tmp_path, monkeypatch):
         # Dashboard HTML serves cleanly
         ui = client.get("/")
         assert ui.status_code == 200
-        assert "Threat Detection Engine" in ui.text
+        assert "Vigil TDE" in ui.text

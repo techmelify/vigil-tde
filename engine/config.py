@@ -1,4 +1,4 @@
-"""Configuration settings for the Threat Detection Engine."""
+"""Configuration settings for Vigil TDE (Threat Detection Engine)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 class Settings:
     """Runtime configuration loaded from environment variables with sensible defaults."""
 
-    app_name: str = "Threat Detection Engine"
+    app_name: str = "Vigil TDE"
     db_path: Path = field(default_factory=lambda: Path(os.getenv("TDE_DB_PATH", str(BASE_DIR / "data" / "tde.db"))))
     rules_dir: Path = field(default_factory=lambda: Path(os.getenv("TDE_RULES_DIR", str(BASE_DIR / "rules"))))
     intel_feed_path: Path = field(

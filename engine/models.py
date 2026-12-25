@@ -124,7 +124,7 @@ class DetectionRule(BaseModel):
     mitre_technique: str | None = None
     recommended_actions: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
-    author: str = "Threat Detection Engine"
+    author: str = "Vigil TDE"
     file_path: str | None = None
 
 

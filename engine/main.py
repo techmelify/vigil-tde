@@ -98,7 +98,7 @@ def create_app() -> FastAPI:
         pipeline.close()
 
     app = FastAPI(
-        title="Threat Detection Engine API",
+        title="Vigil TDE API",
         version=__version__,
         description="Real-time security event collection, normalization, correlation, alerting, and investigation.",
         lifespan=lifespan,
