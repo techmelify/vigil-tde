@@ -1,0 +1,8 @@
+Dec 25 10:15:01 prod-ssh-01 sshd[2410]: Failed password for admin from 192.168.1.45 port 50120 ssh2
+Dec 25 10:15:09 prod-ssh-01 sshd[2411]: Failed password for root from 192.168.1.45 port 50121 ssh2
+Dec 25 10:15:17 prod-ssh-01 sshd[2412]: Failed password for invalid user oracle from 192.168.1.45 port 50122 ssh2
+Dec 25 10:15:25 prod-ssh-01 sshd[2413]: Failed password for deploy from 192.168.1.45 port 50123 ssh2
+Dec 25 10:15:33 prod-ssh-01 sshd[2414]: Failed password for root from 192.168.1.45 port 50124 ssh2
+Dec 25 10:15:40 prod-ssh-01 sshd[2499]: Accepted password for deploy from 192.168.1.45 port 50199 ssh2
+Dec 25 10:15:52 prod-ssh-01 sudo:  deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/bin/bash -c 'cat /etc/shadow'
+Dec 25 10:16:04 prod-ssh-01 sshd[2510]: Accepted publickey for sre from 10.20.0.12 port 49112 ssh2
