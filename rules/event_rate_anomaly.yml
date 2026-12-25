@@ -1,0 +1,30 @@
+id: event_rate_anomaly
+title: Anomalous Event Rate Spike
+description: Behavioral detection that flags source IPs generating traffic far above their historical per-minute baseline.
+severity: medium
+category: Reconnaissance
+rule_type: anomaly
+enabled: true
+source_types:
+  - access_log
+  - zeek_conn
+  - auth_log
+mitre_attack:
+  - T1498
+  - T1595
+tags:
+  - anomaly
+  - behavioral
+  - spike
+anomaly_metric: event_rate
+anomaly_multiplier: 3.0
+min_baseline: 4
+threshold: 10
+window_seconds: 180
+group_by:
+  - src_ip
+false_positives:
+  - Legitimate traffic surges, load tests, or CI jobs triggering burst requests.
+response_guidance:
+  - Compare recent request patterns against the source IP baseline.
+  - Apply adaptive rate limiting if requests show scraping or denial-of-service intent.

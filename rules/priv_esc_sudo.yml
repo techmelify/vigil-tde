@@ -1,0 +1,27 @@
+id: priv_esc_sudo
+title: Privileged Escalation or Persistence Command
+description: Detects sudo executions of high-risk shells, sudoers modifications, shadow file reads, or privilege group assignments.
+severity: high
+category: Privilege Escalation
+rule_type: single
+enabled: true
+source_types:
+  - auth_log
+mitre_attack:
+  - T1548.003
+  - T1098
+tags:
+  - linux
+  - sudo
+  - persistence
+match:
+  any:
+    - action: group_privilege_added
+    - action: sudo_command
+      command_line:
+        regex: "(/bin/(ba)?sh|visudo|/etc/sudoers|/etc/shadow|crontab\\s+-e|useradd|nc\\s+-e|python.*pty\\.spawn)"
+false_positives:
+  - Routine system administration inside an approved maintenance window.
+response_guidance:
+  - Verify the command matches an active change ticket or maintenance window.
+  - Audit recently created users, SSH authorized_keys, and cron jobs on the host.

@@ -1,0 +1,24 @@
+id: web_xss_attempt
+title: Cross-Site Scripting (XSS) Attempt
+description: Detects reflected XSS payloads such as script tags, inline event handlers, or javascript URI schemes in HTTP request paths.
+severity: medium
+category: Web Attack
+rule_type: single
+enabled: true
+source_types:
+  - access_log
+mitre_attack:
+  - T1190
+  - T1059.007
+tags:
+  - web
+  - xss
+  - owasp-top10
+match:
+  http_path:
+    regex: "(<\\s*script\\b|onerror\\s*=|onload\\s*=|javascript\\s*:|document\\.cookie|alert\\s*\\()"
+false_positives:
+  - Automated vulnerability scanners or educational CMS editors saving HTML snippets.
+response_guidance:
+  - Verify output encoding and Content-Security-Policy (CSP) headers on the target route.
+  - Review whether the source IP is also conducting SQLi or directory scanning.

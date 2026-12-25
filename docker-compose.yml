@@ -1,0 +1,43 @@
+services:
+  vigil:
+    build: .
+    container_name: vigil-tde
+    ports:
+      - "8000:8000"
+    environment:
+      VIGIL_HOST: "0.0.0.0"
+      VIGIL_PORT: "8000"
+      VIGIL_AUTO_SEED: "true"
+      VIGIL_SIMULATOR_ENABLED: "false"
+    volumes:
+      - vigil_data:/app/data
+      - ./rules:/app/rules
+      - ./threat_intel:/app/threat_intel
+    restart: unless-stopped
+
+  # Optional observability stack matching Prometheus + Grafana integration
+  # Start with: docker compose --profile observability up -d
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: vigil-prometheus
+    profiles: ["observability"]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - vigil
+
+  grafana:
+    image: grafana/grafana-oss:11.2.2
+    container_name: vigil-grafana
+    profiles: ["observability"]
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    depends_on:
+      - prometheus
+
+volumes:
+  vigil_data:

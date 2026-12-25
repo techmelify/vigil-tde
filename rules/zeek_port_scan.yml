@@ -1,0 +1,34 @@
+id: zeek_port_scan
+title: Network Port Scan Activity (Zeek)
+description: Detects rapid failed TCP connection attempts (S0 or REJ) observed by Zeek from the same source IP, indicative of port scanning or host discovery.
+severity: medium
+category: Reconnaissance
+rule_type: threshold
+enabled: true
+source_types:
+  - zeek_conn
+mitre_attack:
+  - T1046
+  - T1595.001
+tags:
+  - zeek
+  - network
+  - recon
+  - scan
+match:
+  action: network_connection
+  metadata.conn_state:
+    in:
+      - S0
+      - REJ
+      - RSTO
+threshold: 6
+window_seconds: 60
+group_by:
+  - src_ip
+false_positives:
+  - Authorized vulnerability scanners (Nessus, OpenVAS) or broken health-check probes.
+response_guidance:
+  - Determine if the source host is an authorized internal scanner.
+  - Inspect destination ports targeted to gauge attacker reconnaissance focus.
+  - Quarantine internal hosts performing unexpected lateral scanning.

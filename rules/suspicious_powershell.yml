@@ -1,0 +1,29 @@
+id: suspicious_powershell
+title: Suspicious PowerShell Execution
+description: Detects obfuscated, encoded, hidden-window, or download-cradle PowerShell invocations commonly used during initial execution and living-off-the-land attacks.
+severity: high
+category: Execution
+rule_type: single
+enabled: true
+source_types:
+  - endpoint_json
+mitre_attack:
+  - T1059.001
+  - T1027
+tags:
+  - endpoint
+  - powershell
+  - lolbin
+match:
+  process:
+    contains_any:
+      - powershell
+      - pwsh
+  command_line:
+    regex: "(-enc|-encodedcommand|-w\\s+hidden|windowstyle\\s+hidden|iex\\s*\\(|invoke-expression|downloadstring|frombase64string|bypass)"
+false_positives:
+  - Legacy endpoint management scripts invoking ExecutionPolicy Bypass without obfuscation.
+response_guidance:
+  - Decode any Base64 payloads in a safe offline environment before inspection.
+  - Check parent process lineage (e.g., Office apps spawning PowerShell is strongly malicious).
+  - Isolate the affected endpoint if unauthorized payload staging or C2 is confirmed.

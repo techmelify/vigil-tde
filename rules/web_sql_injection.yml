@@ -1,0 +1,26 @@
+id: web_sql_injection
+title: SQL Injection Probe Detected
+description: Detects SQL injection patterns in decoded HTTP request paths and query parameters.
+severity: high
+category: Web Attack
+rule_type: single
+enabled: true
+source_types:
+  - access_log
+  - endpoint_json
+mitre_attack:
+  - T1190
+tags:
+  - web
+  - sqli
+  - owasp-top10
+match:
+  http_path:
+    regex: "(\\bunion\\b\\s+\\bselect\\b|\\bor\\b\\s+1\\s*=\\s*1|'\\s*or\\s*'|sleep\\s*\\(\\s*\\d+|waitfor\\s+delay|information_schema|benchmark\\s*\\()"
+false_positives:
+  - Security scanners during approved penetration tests.
+  - Blog or forum search queries containing raw SQL keywords.
+response_guidance:
+  - Confirm whether the request returned HTTP 200 or unusual payload sizes.
+  - Inspect application database logs for syntax errors or unexpected dumps.
+  - Ensure all affected endpoints use parameterized queries / prepared statements.

@@ -1,0 +1,25 @@
+id: threat_intel_match
+title: Threat Intelligence Indicator Match
+description: Fires when any normalized event field (source/dest IP, CIDR, domain, or SHA-256 hash) matches a known Threat Intelligence indicator.
+severity: high
+category: Threat Intel
+rule_type: single
+enabled: true
+mitre_attack:
+  - T1071
+  - T1583
+tags:
+  - threat-intel
+  - ioc
+  - enrichment
+match:
+  has_intel_match: true
+group_by:
+  - src_ip
+  - dst_ip
+false_positives:
+  - Stale or recycled IP addresses in third-party reputation feeds.
+response_guidance:
+  - Review the IOC confidence score, feed source, and matched field in the investigation drawer.
+  - Check whether outbound traffic succeeded or connections were blocked.
+  - Submit confirmed false positives for IOC allowlisting or feed expiry.

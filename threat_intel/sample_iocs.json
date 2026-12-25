@@ -1,0 +1,86 @@
+{
+  "feed_name": "Vigil Bundled Sample Threat Intel",
+  "note": "Uses RFC 5737 TEST-NET IP ranges, RFC 2606 reserved domains, and synthetic SHA-256 hashes for safe offline demos.",
+  "indicators": [
+    {
+      "indicator": "198.51.100.44",
+      "ioc_type": "ip",
+      "label": "Known SSH Brute-Force Botnet",
+      "confidence": 92,
+      "severity": "high",
+      "source": "vigil-sample-feed",
+      "description": "TEST-NET-2 indicator simulating a distributed credential-stuffing node.",
+      "tags": ["brute-force", "ssh", "botnet"]
+    },
+    {
+      "indicator": "203.0.113.77",
+      "ioc_type": "ip",
+      "label": "Active Web Exploitation Scanner",
+      "confidence": 88,
+      "severity": "high",
+      "source": "vigil-sample-feed",
+      "description": "TEST-NET-3 indicator simulating an automated SQLi/XSS scanner.",
+      "tags": ["scanner", "web-attack"]
+    },
+    {
+      "indicator": "192.0.2.99",
+      "ioc_type": "ip",
+      "label": "C2 Relay Node",
+      "confidence": 96,
+      "severity": "critical",
+      "source": "vigil-sample-feed",
+      "description": "TEST-NET-1 indicator simulating a command-and-control callback server.",
+      "tags": ["c2", "beaconing", "malware"]
+    },
+    {
+      "indicator": "198.51.100.200/29",
+      "ioc_type": "cidr",
+      "label": "Bulletproof Hosting Range (Sample)",
+      "confidence": 78,
+      "severity": "medium",
+      "source": "vigil-sample-feed",
+      "description": "Simulated malicious hosting subnet for CIDR enrichment testing.",
+      "tags": ["hosting", "recon"]
+    },
+    {
+      "indicator": "c2-beacon.bad.example",
+      "ioc_type": "domain",
+      "label": "Command & Control Domain",
+      "confidence": 95,
+      "severity": "critical",
+      "source": "vigil-sample-feed",
+      "description": "Reserved RFC 2606 example domain representing a C2 channel.",
+      "tags": ["c2", "dns"]
+    },
+    {
+      "indicator": "dropper.malware.test",
+      "ioc_type": "domain",
+      "label": "Malware Payload Staging Domain",
+      "confidence": 91,
+      "severity": "critical",
+      "source": "vigil-sample-feed",
+      "description": "Reserved test domain simulating a payload staging host.",
+      "tags": ["dropper", "staging"]
+    },
+    {
+      "indicator": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ioc_type": "hash",
+      "label": "Synthetic Dropper Artifact Hash",
+      "confidence": 90,
+      "severity": "high",
+      "source": "vigil-sample-feed",
+      "description": "Well-known empty-file SHA-256 repurposed strictly as a safe demo IOC.",
+      "tags": ["malware", "demo"]
+    },
+    {
+      "indicator": "deadbeef0123456789abcdef0123456789abcdef0123456789abcdefdeadbeef",
+      "ioc_type": "hash",
+      "label": "Simulated Ransomware Binary",
+      "confidence": 99,
+      "severity": "critical",
+      "source": "vigil-sample-feed",
+      "description": "Synthetic hash used by the built-in malware drop attack scenario.",
+      "tags": ["ransomware", "malware"]
+    }
+  ]
+}

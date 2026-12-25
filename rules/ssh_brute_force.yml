@@ -1,0 +1,34 @@
+id: ssh_brute_force
+title: Multiple Failed SSH Login Attempts
+description: Detects repeated failed SSH authentication attempts from the same source IP within 2 minutes, indicating password guessing or brute-force activity.
+severity: high
+category: Brute Force
+rule_type: threshold
+enabled: true
+source_types:
+  - auth_log
+mitre_attack:
+  - T1110.001
+  - T1110.003
+tags:
+  - authentication
+  - ssh
+  - brute-force
+match:
+  action:
+    in:
+      - ssh_login
+      - ssh_invalid_user
+  outcome: failure
+threshold: 5
+window_seconds: 120
+group_by:
+  - src_ip
+  - host
+false_positives:
+  - Misconfigured automation scripts or expired SSH keys retrying repeatedly.
+  - Legitimate users who forgot their password.
+response_guidance:
+  - Verify whether the source IP belongs to an authorized corporate range or VPN.
+  - Temporarily block offending external IPs at the firewall or via CrowdSec/fail2ban.
+  - Confirm no subsequent successful authentication occurred from the same source IP.

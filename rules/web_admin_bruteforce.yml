@@ -1,0 +1,33 @@
+id: web_admin_bruteforce
+title: Web Admin / Login Brute-Force Burst
+description: Detects repeated unauthorized HTTP requests against login or admin endpoints from a single IP within 90 seconds.
+severity: medium
+category: Brute Force
+rule_type: threshold
+enabled: true
+source_types:
+  - access_log
+mitre_attack:
+  - T1110.001
+  - T1595
+tags:
+  - web
+  - brute-force
+  - admin
+match:
+  http_path:
+    regex: "^/(admin|wp-login|login|api/auth|signin)"
+  http_status:
+    in:
+      - 401
+      - 403
+      - 404
+threshold: 5
+window_seconds: 90
+group_by:
+  - src_ip
+false_positives:
+  - Users mistyping web portal passwords or stale browser tokens hitting protected routes.
+response_guidance:
+  - Enforce rate limiting, MFA, and CAPTCHA/lockout policies on authentication endpoints.
+  - Block high-volume scanner IPs at the reverse proxy or WAF.

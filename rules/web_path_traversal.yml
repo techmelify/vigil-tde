@@ -1,0 +1,25 @@
+id: web_path_traversal
+title: Path Traversal or Sensitive File Probe
+description: Detects directory traversal sequences or attempts to read sensitive system and secret files via HTTP requests.
+severity: high
+category: Web Attack
+rule_type: single
+enabled: true
+source_types:
+  - access_log
+mitre_attack:
+  - T1190
+  - T1005
+tags:
+  - web
+  - lfi
+  - secrets
+match:
+  http_path:
+    regex: "(\\.\\./|\\.\\.\\\\|/etc/passwd|/etc/shadow|\\.env\\b|\\.git/config|wp-config\\.php|id_rsa)"
+false_positives:
+  - Benign asset crawlers checking dotfiles during authorized audits.
+response_guidance:
+  - Confirm that the server returned 403/404 rather than 200.
+  - Rotate any exposed credentials immediately if a secret file was served.
+  - Restrict dotfile access in Nginx/Apache server configuration.

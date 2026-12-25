@@ -1,0 +1,37 @@
+id: zeek_c2_beaconing
+title: Suspicious Outbound C2 Channel
+description: Detects repeated network connections to non-standard command-and-control ports (e.g., 4444, 1337, 8443, 6667, 9001) or known malicious domains.
+severity: high
+category: Malware
+rule_type: threshold
+enabled: true
+source_types:
+  - zeek_conn
+mitre_attack:
+  - T1071
+  - T1571
+tags:
+  - zeek
+  - c2
+  - beacon
+match:
+  action: network_connection
+  dst_port:
+    in:
+      - 4444
+      - 1337
+      - 5555
+      - 6667
+      - 9001
+      - 31337
+threshold: 3
+window_seconds: 300
+group_by:
+  - src_ip
+  - dst_ip
+false_positives:
+  - Developers running test listeners on uncommon ports in staging networks.
+response_guidance:
+  - Correlate the source host with recent endpoint process execution logs.
+  - Capture packet metadata or DNS history for the destination IP/domain.
+  - Block outbound egress to unauthorized ports and isolate compromised hosts.

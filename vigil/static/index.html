@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vigil — Threat Detection Engine</title>
+  <meta name="description" content="Real-time Threat Detection Engine (mini-SIEM) for collecting, normalizing, correlating, and investigating security events." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e53935' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cpath d='M12 8v4'/%3E%3Ccircle cx='12' cy='15.5' r='1' fill='%23e53935' stroke='none'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M12 8v4" />
+            <circle cx="12" cy="15.5" r="0.8" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-name">VIGIL</span>
+          <span class="brand-sub">Detection Engine</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary">
+        <button type="button" class="nav-item active" data-view="overview" id="nav-overview">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="alerts" id="nav-alerts">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Alerts</span>
+          <span class="nav-badge" id="nav-open-badge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="events" id="nav-events">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Log Explorer</span>
+        </button>
+        <button type="button" class="nav-item" data-view="rules" id="nav-rules">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>Rules</span>
+        </button>
+        <button type="button" class="nav-item" data-view="intel" id="nav-intel">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Threat Intel</span>
+        </button>
+        <button type="button" class="nav-item" data-view="ingest" id="nav-ingest">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Ingest Logs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="pipeline-mini" aria-label="Detection pipeline stages">
+          <div class="pipeline-title">Pipeline</div>
+          <div class="pipeline-steps">
+            <span>Collect</span>
+            <span>Analyze</span>
+            <span>Detect</span>
+            <span>Alert</span>
+            <span>Investigate</span>
+          </div>
+        </div>
+        <a href="/metrics" target="_blank" rel="noopener" class="footer-link">Prometheus /metrics ↗</a>
+        <a href="/docs" target="_blank" rel="noopener" class="footer-link">OpenAPI Docs ↗</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="page-title">Threat Overview</h1>
+            <p class="page-subtitle" id="page-subtitle">Real-time collection, correlation, and triage</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="stream-status" id="stream-status" title="Server-Sent Events real-time stream">
+            <span class="status-dot"></span>
+            <span id="stream-label">Connecting</span>
+          </div>
+
+          <select id="window-select" class="control-select" aria-label="Dashboard time window">
+            <option value="1">Last 1h</option>
+            <option value="6">Last 6h</option>
+            <option value="24" selected>Last 24h</option>
+            <option value="168">Last 7d</option>
+          </select>
+
+          <div class="sim-dropdown">
+            <select id="sim-scenario-select" class="control-select" aria-label="Attack scenario">
+              <option value="ssh_compromise">SSH Compromise</option>
+              <option value="web_intrusion">Web Intrusion Chain</option>
+              <option value="malware_c2">Malware &amp; C2 Beacon</option>
+              <option value="port_scan">Zeek Port Scan</option>
+              <option value="all">Full Demo Mix</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="btn-simulate">Simulate Attack</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-label">Total Alerts</div>
+            <div class="kpi-value" id="kpi-total-alerts">0</div>
+            <div class="kpi-meta"><span id="kpi-open-alerts">0</span> open / investigating</div>
+          </article>
+          <article class="kpi-card kpi-danger">
+            <div class="kpi-label">High &amp; Critical</div>
+            <div class="kpi-value" id="kpi-high-risk">0</div>
+            <div class="kpi-meta"><span id="kpi-correlated-alerts">0</span> correlated incidents</div>
+          </article>
+          <article class="kpi-card kpi-info">
+            <div class="kpi-label">Events Analyzed</div>
+            <div class="kpi-value" id="kpi-events-analyzed">0</div>
+            <div class="kpi-meta"><span id="kpi-intel-hits">0</span> threat intel IOC hits</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Avg Risk Score</div>
+            <div class="kpi-value"><span id="kpi-avg-risk">0</span><span class="kpi-unit">/100</span></div>
+            <div class="kpi-meta"><span id="kpi-rules-enabled">0</span> active detection rules</div>
+          </article>
+        </div>
+
+        <div class="analytics-grid">
+          <div class="panel panel-wide">
+            <div class="panel-header">
+              <h2>Alerts Over Time</h2>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch swatch-red"></span>All Alerts</span>
+                <span class="legend-item"><span class="legend-swatch swatch-amber"></span>High / Critical</span>
+                <span class="legend-item"><span class="legend-swatch swatch-blue"></span>Events</span>
+              </div>
+            </div>
+            <div class="chart-container" id="timeseries-chart"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Top Threat Types</h2>
+              <span class="panel-meta" id="categories-total">Share of alerts</span>
+            </div>
+            <div class="threat-bars" id="threat-bars"></div>
+          </div>
+        </div>
+
+        <div class="insight-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Top Source IPs</h2>
+              <span class="panel-meta">Click to hunt logs</span>
+            </div>
+            <div class="compact-list" id="top-sources-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>MITRE ATT&amp;CK Techniques</h2>
+              <span class="panel-meta">Observed hits</span>
+            </div>
+            <div class="mitre-cloud" id="mitre-cloud"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Telemetry Sources</h2>
+              <span class="panel-meta">Normalized events</span>
+            </div>
+            <div class="compact-list" id="sources-breakdown"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Recent Alerts</h2>
+            <button type="button" class="btn btn-ghost" id="btn-view-all-alerts">View all alerts →</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Detection</th>
+                  <th>Risk</th>
+                  <th>Source IP</th>
+                  <th>Host / User</th>
+                  <th>Hits</th>
+                  <th>Status</th>
+                  <th>Last Seen</th>
+                </tr>
+              </thead>
+              <tbody id="recent-alerts-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ALERTS QUEUE -->
+      <section class="view" id="view-alerts">
+        <div class="panel">
+          <div class="filter-bar">
+            <input type="search" id="alerts-search" class="control-input" placeholder="Search title, IP, user, host, or rule ID..." />
+            <select id="alerts-filter-severity" class="control-select">
+              <option value="">All Severities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select id="alerts-filter-status" class="control-select">
+              <option value="">All Statuses</option>
+              <option value="open">Open</option>
+              <option value="investigating">Investigating</option>
+              <option value="resolved">Resolved</option>
+              <option value="false_positive">False Positive</option>
+            </select>
+            <input type="text" id="alerts-filter-category" class="control-input control-narrow" placeholder="Category..." />
+            <button type="button" class="btn btn-ghost" id="btn-alerts-refresh">Refresh</button>
+            <button type="button" class="btn btn-ghost btn-danger-text" id="btn-reset-data">Clear Data</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Detection</th>
+                  <th>Category</th>
+                  <th>Risk</th>
+                  <th>Source IP</th>
+                  <th>Host / User</th>
+                  <th>Hits</th>
+                  <th>Status</th>
+                  <th>Last Seen</th>
+                </tr>
+              </thead>
+              <tbody id="alerts-table-body"></tbody>
+            </table>
+          </div>
+          <div class="table-footer" id="alerts-table-meta"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LOG EXPLORER -->
+      <section class="view" id="view-events">
+        <div class="panel">
+          <div class="filter-bar">
+            <input type="search" id="events-search" class="control-input" placeholder="Search message, command, path, domain, raw log..." />
+            <select id="events-filter-source" class="control-select">
+              <option value="">All Sources</option>
+              <option value="auth_log">Linux auth.log</option>
+              <option value="access_log">Nginx / Apache</option>
+              <option value="endpoint_json">Endpoint JSON</option>
+              <option value="zeek_conn">Zeek conn.log</option>
+            </select>
+            <input type="text" id="events-filter-ip" class="control-input control-narrow" placeholder="IP address..." />
+            <input type="text" id="events-filter-user" class="control-input control-narrow" placeholder="User..." />
+            <label class="checkbox-pill">
+              <input type="checkbox" id="events-intel-only" />
+              <span>IOC Hits Only</span>
+            </label>
+            <button type="button" class="btn btn-ghost" id="btn-events-search">Apply</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table events-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Source</th>
+                  <th>Host</th>
+                  <th>Src IP</th>
+                  <th>User</th>
+                  <th>Action</th>
+                  <th>Outcome</th>
+                  <th>Summary</th>
+                </tr>
+              </thead>
+              <tbody id="events-table-body"></tbody>
+            </table>
+          </div>
+          <div class="table-footer" id="events-table-meta"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RULES -->
+      <section class="view" id="view-rules">
+        <div class="section-toolbar">
+          <div class="toolbar-summary" id="rules-summary">Loading rules...</div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-ghost" id="btn-reload-rules">Reload from Disk</button>
+            <button type="button" class="btn btn-primary" id="btn-new-rule">+ New Rule</button>
+          </div>
+        </div>
+        <div class="rules-grid" id="rules-grid"></div>
+      </section>
+
+      <!-- VIEW 5: THREAT INTEL -->
+      <section class="view" id="view-intel">
+        <div class="panel">
+          <div class="filter-bar">
+            <input type="search" id="intel-search" class="control-input" placeholder="Search IP, CIDR, domain, hash, or label..." />
+            <select id="intel-filter-type" class="control-select">
+              <option value="">All IOC Types</option>
+              <option value="ip">IP</option>
+              <option value="cidr">CIDR</option>
+              <option value="domain">Domain</option>
+              <option value="hash">SHA-256 Hash</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="btn-add-ioc">+ Add IOC</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Indicator</th>
+                  <th>Label</th>
+                  <th>Severity</th>
+                  <th>Confidence</th>
+                  <th>Source</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="intel-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: INGEST LOGS -->
+      <section class="view" id="view-ingest">
+        <div class="ingest-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Ingest Raw Security Logs</h2>
+              <span class="panel-meta">Supports auth.log, Nginx CLF, Endpoint JSON, Zeek conn.log</span>
+            </div>
+            <div class="ingest-controls">
+              <select id="ingest-source-type" class="control-select">
+                <option value="auto">Auto-detect format</option>
+                <option value="auth_log">Linux auth.log</option>
+                <option value="access_log">Nginx / Apache access.log</option>
+                <option value="endpoint_json">Endpoint JSON</option>
+                <option value="zeek_conn">Zeek conn.log (TSV/JSON)</option>
+              </select>
+              <input type="text" id="ingest-host" class="control-input" placeholder="Optional host override (e.g. prod-web-01)" />
+            </div>
+            <textarea id="ingest-textarea" class="code-textarea" rows="12" placeholder="Paste one or more raw log lines here..."></textarea>
+            <div class="ingest-actions">
+              <button type="button" class="btn btn-ghost" id="btn-load-sample-ingest">Load Sample Attack Burst</button>
+              <button type="button" class="btn btn-primary" id="btn-submit-ingest">Ingest &amp; Run Detection</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Ingestion Result</h2>
+            </div>
+            <div id="ingest-result" class="empty-state">
+              Submit log lines to run parsing, Threat Intel enrichment, rule evaluation, and alert correlation in real time.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Investigation Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="investigation-drawer" aria-hidden="true" aria-label="Alert Investigation">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-badges" id="drawer-badges"></div>
+        <h2 id="drawer-title">Alert Investigation</h2>
+        <p class="drawer-subtitle" id="drawer-subtitle"></p>
+      </div>
+      <button type="button" class="icon-btn" id="drawer-close" aria-label="Close investigation panel">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Modal Container (Rule YAML / New Rule / New IOC) -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" id="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">Modal</h2>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
