@@ -1,0 +1,60 @@
+{
+  "title": "Vigil TDE — Threat Detection Overview",
+  "uid": "vigil-tde-overview",
+  "schemaVersion": 39,
+  "tags": ["vigil", "siem", "security"],
+  "timezone": "utc",
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Open Alerts",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "vigil_open_alerts", "legendFormat": "Open" }]
+    },
+    {
+      "id": 2,
+      "type": "gauge",
+      "title": "Average Risk Score",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "fieldConfig": { "defaults": { "min": 0, "max": 100 } },
+      "targets": [{ "expr": "vigil_risk_score_avg", "legendFormat": "Risk" }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Events Stored",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "targets": [{ "expr": "vigil_stored_events", "legendFormat": "Events" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Threat Intel Hits",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "targets": [{ "expr": "vigil_intel_hits_total", "legendFormat": "IOC Hits" }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Events Ingested by Source Type",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [{ "expr": "sum by (source_type) (rate(vigil_events_ingested_total[5m]))", "legendFormat": "{{source_type}}" }]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Alerts Created by Severity",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [{ "expr": "sum by (severity) (vigil_alerts_created_total)", "legendFormat": "{{severity}}" }]
+    },
+    {
+      "id": 7,
+      "type": "bargauge",
+      "title": "Top Triggered Detection Rules",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 12 },
+      "targets": [{ "expr": "topk(10, vigil_rule_matches_total)", "legendFormat": "{{rule_id}}" }]
+    }
+  ]
+}

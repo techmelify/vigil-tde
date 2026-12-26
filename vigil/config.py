@@ -35,6 +35,8 @@ class Settings:
     webhook_url: str = ""
     webhook_format: str = "json"  # json | slack | discord
     webhook_min_severity: str = "high"
+    elasticsearch_url: str = ""
+    elasticsearch_index: str = "vigil-alerts"
     auto_seed: bool = True
     simulator_enabled: bool = False
     simulator_interval_seconds: float = 2.0
@@ -66,6 +68,8 @@ class Settings:
             webhook_url=os.getenv("VIGIL_WEBHOOK_URL", "").strip(),
             webhook_format=os.getenv("VIGIL_WEBHOOK_FORMAT", "json").strip().lower(),
             webhook_min_severity=os.getenv("VIGIL_WEBHOOK_MIN_SEVERITY", "high").strip().lower(),
+            elasticsearch_url=os.getenv("VIGIL_ELASTICSEARCH_URL", "").strip(),
+            elasticsearch_index=os.getenv("VIGIL_ELASTICSEARCH_INDEX", "vigil-alerts").strip(),
             auto_seed=_parse_bool(os.getenv("VIGIL_AUTO_SEED"), True),
             simulator_enabled=_parse_bool(os.getenv("VIGIL_SIMULATOR_ENABLED"), False),
             simulator_interval_seconds=max(

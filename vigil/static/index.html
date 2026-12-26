@@ -105,6 +105,7 @@
               <option value="web_intrusion">Web Intrusion Chain</option>
               <option value="malware_c2">Malware &amp; C2 Beacon</option>
               <option value="port_scan">Zeek Port Scan</option>
+              <option value="dns_tunnel">DNS Tunnel + Wazuh</option>
               <option value="all">Full Demo Mix</option>
             </select>
             <button type="button" class="btn btn-primary" id="btn-simulate">Simulate Attack</button>
@@ -114,6 +115,49 @@
 
       <!-- VIEW 1: OVERVIEW -->
       <section class="view active" id="view-overview">
+        <!-- Live 5-Stage Pipeline Ribbon -->
+        <div class="pipeline-ribbon" aria-label="Live detection pipeline telemetry">
+          <div class="pipe-stage">
+            <div class="pipe-num">01</div>
+            <div class="pipe-copy">
+              <span class="pipe-label">Collect</span>
+              <span class="pipe-val tabular" id="pipe-collect">0 events</span>
+            </div>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true">›</span>
+          <div class="pipe-stage">
+            <div class="pipe-num">02</div>
+            <div class="pipe-copy">
+              <span class="pipe-label">Analyze</span>
+              <span class="pipe-val tabular" id="pipe-analyze">0 IOC hits</span>
+            </div>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true">›</span>
+          <div class="pipe-stage">
+            <div class="pipe-num">03</div>
+            <div class="pipe-copy">
+              <span class="pipe-label">Detect</span>
+              <span class="pipe-val tabular" id="pipe-detect">0 rules</span>
+            </div>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true">›</span>
+          <div class="pipe-stage">
+            <div class="pipe-num">04</div>
+            <div class="pipe-copy">
+              <span class="pipe-label">Alert</span>
+              <span class="pipe-val tabular" id="pipe-alert">0 correlated</span>
+            </div>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true">›</span>
+          <div class="pipe-stage">
+            <div class="pipe-num">05</div>
+            <div class="pipe-copy">
+              <span class="pipe-label">Investigate</span>
+              <span class="pipe-val tabular" id="pipe-investigate">0 open</span>
+            </div>
+          </div>
+        </div>
+
         <div class="kpi-grid">
           <article class="kpi-card">
             <div class="kpi-label">Total Alerts</div>
@@ -152,14 +196,22 @@
 
           <div class="panel">
             <div class="panel-header">
+              <h2>Severity Mix</h2>
+              <span class="panel-meta">Click to filter</span>
+            </div>
+            <div id="severity-donut"></div>
+          </div>
+        </div>
+
+        <div class="insight-grid-4">
+          <div class="panel">
+            <div class="panel-header">
               <h2>Top Threat Types</h2>
               <span class="panel-meta" id="categories-total">Share of alerts</span>
             </div>
             <div class="threat-bars" id="threat-bars"></div>
           </div>
-        </div>
 
-        <div class="insight-grid">
           <div class="panel">
             <div class="panel-header">
               <h2>Top Source IPs</h2>
@@ -170,7 +222,7 @@
 
           <div class="panel">
             <div class="panel-header">
-              <h2>MITRE ATT&amp;CK Techniques</h2>
+              <h2>MITRE ATT&amp;CK</h2>
               <span class="panel-meta">Observed hits</span>
             </div>
             <div class="mitre-cloud" id="mitre-cloud"></div>
@@ -267,6 +319,7 @@
               <option value="access_log">Nginx / Apache</option>
               <option value="endpoint_json">Endpoint JSON</option>
               <option value="zeek_conn">Zeek conn.log</option>
+              <option value="wazuh">Wazuh alerts.json</option>
             </select>
             <input type="text" id="events-filter-ip" class="control-input control-narrow" placeholder="IP address..." />
             <input type="text" id="events-filter-user" class="control-input control-narrow" placeholder="User..." />
@@ -358,6 +411,7 @@
                 <option value="access_log">Nginx / Apache access.log</option>
                 <option value="endpoint_json">Endpoint JSON</option>
                 <option value="zeek_conn">Zeek conn.log (TSV/JSON)</option>
+                <option value="wazuh">Wazuh alerts.json</option>
               </select>
               <input type="text" id="ingest-host" class="control-input" placeholder="Optional host override (e.g. prod-web-01)" />
             </div>

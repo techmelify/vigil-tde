@@ -8,9 +8,10 @@ from vigil.models import NormalizedEvent
 from vigil.parsers.access_log import parse_access_log
 from vigil.parsers.auth_log import parse_auth_log
 from vigil.parsers.endpoint_json import parse_endpoint_dict, parse_endpoint_json
+from vigil.parsers.wazuh import is_wazuh_payload, parse_wazuh_alert, parse_wazuh_dict
 from vigil.parsers.zeek_conn import parse_zeek_conn
 
-SUPPORTED_SOURCES = ("auto", "auth_log", "access_log", "endpoint_json", "zeek_conn")
+SUPPORTED_SOURCES = ("auto", "auth_log", "access_log", "endpoint_json", "zeek_conn", "wazuh")
 
 
 def parse_log_line(
@@ -34,14 +35,18 @@ def parse_log_line(
         return parse_endpoint_json(raw, default_host=default_host)
     if stype == "zeek_conn":
         return parse_zeek_conn(raw, fields=zeek_fields, default_host=default_host)
+    if stype == "wazuh":
+        return parse_wazuh_alert(raw, default_host=default_host)
 
-    # Auto-detect order: JSON -> Zeek TSV -> CLF Access Log -> Linux auth.log
+    # Auto-detect order: JSON (Wazuh -> Zeek -> Endpoint) -> Zeek TSV -> CLF -> auth.log
     if raw.startswith("{"):
         try:
             obj = json.loads(raw)
         except json.JSONDecodeError:
             return None
         if isinstance(obj, dict):
+            if is_wazuh_payload(obj):
+                return parse_wazuh_dict(obj, raw=raw, default_host=default_host)
             if "id.orig_h" in obj or "id.resp_h" in obj:
                 return parse_zeek_conn(raw, fields=zeek_fields, default_host=default_host)
             return parse_endpoint_dict(obj, raw=raw, default_host=default_host)
@@ -61,10 +66,13 @@ def parse_log_line(
 
 __all__ = [
     "SUPPORTED_SOURCES",
+    "is_wazuh_payload",
     "parse_access_log",
     "parse_auth_log",
     "parse_endpoint_dict",
     "parse_endpoint_json",
     "parse_log_line",
+    "parse_wazuh_alert",
+    "parse_wazuh_dict",
     "parse_zeek_conn",
 ]

@@ -343,6 +343,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def reset_runtime() -> dict[str, Any]:
         engine.storage.clear_all_runtime_data()
         engine.correlator.reset()
+        engine.analyzer.reset()
         engine.broadcaster.publish("data_reset", {"status": "cleared"})
         return {"reset": True}
 

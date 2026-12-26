@@ -107,6 +107,41 @@ def _cmd_validate_rules(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def _cmd_tail(args: argparse.Namespace) -> int:
+    import time
+
+    path = Path(args.file)
+    if not path.exists():
+        print(f"[error] File not found: {path}", file=sys.stderr)
+        return 1
+    settings = Settings.from_env()
+    if args.db:
+        settings.db_path = Path(args.db)
+    engine = DetectionEngine(settings)
+    print(f"Tailing {path} (source_type={args.source_type})... Press Ctrl+C to stop.")
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as handle:
+            if not args.from_start:
+                handle.seek(0, 2)
+            while True:
+                line = handle.readline()
+                if not line:
+                    time.sleep(0.25)
+                    continue
+                res = engine.ingest_raw_lines(
+                    [line], source_type=args.source_type, default_host=args.host
+                )
+                if res["alerts_triggered"]:
+                    print(
+                        f"[alert] triggered={res['alerts_triggered']} ids={','.join(res['alert_ids'])}"
+                    )
+    except KeyboardInterrupt:
+        print("\nStopped tailing.")
+        return 0
+    finally:
+        engine.close()
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="vigil", description="Vigil Threat Detection Engine CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -125,6 +160,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_ingest.add_argument("--host", default=None, help="Override host field for ingested records.")
     p_ingest.add_argument("--db", default=None)
     p_ingest.set_defaults(func=_cmd_ingest)
+
+    p_tail = sub.add_parser("tail", help="Continuously tail a live log file and evaluate events.")
+    p_tail.add_argument("file", help="Path to log file (e.g., /var/log/auth.log).")
+    p_tail.add_argument("--source-type", choices=SUPPORTED_SOURCES, default="auto")
+    p_tail.add_argument("--host", default=None, help="Override host field for tailed records.")
+    p_tail.add_argument("--from-start", action="store_true", help="Read existing lines before tailing.")
+    p_tail.add_argument("--db", default=None)
+    p_tail.set_defaults(func=_cmd_tail)
 
     p_sim = sub.add_parser("simulate", help="Run a synthetic attack scenario against Vigil.")
     p_sim.add_argument("scenario", choices=list(SCENARIOS.keys()), default="all", nargs="?")

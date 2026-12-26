@@ -8,8 +8,10 @@ import time
 from datetime import timedelta
 from typing import Any
 
+from vigil.analyzer import BehaviorAnalyzer
 from vigil.config import Settings
 from vigil.correlation import CorrelationEngine
+from vigil.exporters.elasticsearch import ElasticsearchExporter
 from vigil.intel import ThreatIntelEngine
 from vigil.metrics import MetricsRegistry
 from vigil.models import Alert, NormalizedEvent, ThreatIntelMatch
@@ -61,9 +63,14 @@ class DetectionEngine:
         self.settings = settings or Settings.from_env()
         self.storage = Storage(self.settings.db_path)
         self.intel = ThreatIntelEngine(self.storage, self.settings.intel_dir)
+        self.analyzer = BehaviorAnalyzer()
         self.rules = RuleEngine(self.settings.rules_dir, self.storage)
         self.correlator = CorrelationEngine()
         self.notifier = WebhookNotifier(self.settings)
+        self.es_exporter = ElasticsearchExporter(
+            self.settings.elasticsearch_url,
+            self.settings.elasticsearch_index,
+        )
         self.metrics = MetricsRegistry()
         self.broadcaster = EventBroadcaster()
 
@@ -74,8 +81,9 @@ class DetectionEngine:
         """Run a normalized event through enrichment, detection, deduplication, and persistence."""
         t0 = time.perf_counter()
 
-        # Stage 2: Analyze & enrich with Threat Intel IOCs
+        # Stage 2: Analyze & enrich with Threat Intel IOCs + behavioral entropy/obfuscation signals
         intel_hits = self.intel.enrich(event)
+        self.analyzer.analyze(event)
         self.storage.insert_event(event)
 
         # Stage 3: Detect (single signature, threshold window, multi-stage sequence, anomaly)
@@ -150,6 +158,8 @@ class DetectionEngine:
                 self.storage.save_alert(alert)
                 self.metrics.record_alert_created(alert.severity.value, rule.id)
                 self.notifier.send(alert)
+                if self.es_exporter.enabled:
+                    self.es_exporter.send(alert)
                 alerts_out.append(alert)
                 self.broadcaster.publish("alert_created", alert.model_dump(mode="json"))
 

@@ -203,3 +203,119 @@ export function renderTimeseriesChart(container, series) {
     svg.appendChild(band);
   });
 }
+
+export function renderSeverityDonut(container, severityCounts) {
+  container.innerHTML = "";
+  const order = [
+    { key: "critical", label: "Critical", color: "#ff4d4f" },
+    { key: "high", label: "High", color: "#e53935" },
+    { key: "medium", label: "Medium", color: "#f59e0b" },
+    { key: "low", label: "Low", color: "#3b82f6" },
+  ];
+  const values = order.map((item) => ({
+    ...item,
+    count: Number((severityCounts && severityCounts[item.key]) || 0),
+  }));
+  const total = values.reduce((sum, v) => sum + v.count, 0);
+
+  if (!total) {
+    container.innerHTML = '<div class="empty-state">No alerts classified yet.</div>';
+    return;
+  }
+
+  const size = 152;
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = 58;
+  const circumference = 2 * Math.PI * radius;
+
+  const wrap = document.createElement("div");
+  wrap.className = "donut-wrap";
+
+  const svg = svgEl("svg", {
+    viewBox: `0 0 ${size} ${size}`,
+    width: String(size),
+    height: String(size),
+    class: "donut-svg",
+  });
+
+  // Track circle
+  svg.appendChild(
+    svgEl("circle", {
+      cx,
+      cy,
+      r: radius,
+      fill: "none",
+      stroke: "rgba(148, 163, 184, 0.12)",
+      "stroke-width": 16,
+    })
+  );
+
+  let offset = 0;
+  values.forEach((v) => {
+    if (!v.count) return;
+    const seg = (v.count / total) * circumference;
+    const gap = values.filter((x) => x.count > 0).length > 1 ? 2.5 : 0;
+    const dashLen = Math.max(2, seg - gap);
+    svg.appendChild(
+      svgEl("circle", {
+        cx,
+        cy,
+        r: radius,
+        fill: "none",
+        stroke: v.color,
+        "stroke-width": 16,
+        "stroke-dasharray": `${dashLen.toFixed(2)} ${circumference.toFixed(2)}`,
+        "stroke-dashoffset": (-offset).toFixed(2),
+        transform: `rotate(-90 ${cx} ${cy})`,
+        style: "transition: stroke-dasharray 320ms ease",
+      })
+    );
+    offset += seg;
+  });
+
+  const numText = svgEl("text", {
+    x: cx,
+    y: cy - 2,
+    fill: "#f1f5f9",
+    "font-size": "24",
+    "font-weight": "700",
+    "font-family": "Inter, sans-serif",
+    "text-anchor": "middle",
+    "dominant-baseline": "central",
+  });
+  numText.textContent = String(total);
+  svg.appendChild(numText);
+
+  const subText = svgEl("text", {
+    x: cx,
+    y: cy + 20,
+    fill: "#64748b",
+    "font-size": "10",
+    "font-weight": "600",
+    "letter-spacing": "0.08em",
+    "font-family": "Inter, sans-serif",
+    "text-anchor": "middle",
+  });
+  subText.textContent = "ALERTS";
+  svg.appendChild(subText);
+
+  const legend = document.createElement("div");
+  legend.className = "donut-legend";
+  legend.innerHTML = values
+    .map((v) => {
+      const pct = Math.round((v.count / total) * 100);
+      return `
+        <div class="donut-legend-row" data-sev="${v.key}">
+          <span class="donut-dot" style="background:${v.color}"></span>
+          <span class="donut-name">${v.label}</span>
+          <span class="donut-val tabular">${v.count} <em>${pct}%</em></span>
+        </div>
+      `;
+    })
+    .join("");
+
+  wrap.appendChild(svg);
+  wrap.appendChild(legend);
+  container.appendChild(wrap);
+}

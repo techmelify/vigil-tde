@@ -1,0 +1,26 @@
+id: dns_tunneling_anomaly
+title: High-Entropy DNS Tunneling Suspect
+description: Detects DNS queries featuring unusually long, high-entropy subdomains indicative of DNS tunneling, data exfiltration, or DGA C2 domains.
+severity: high
+category: Exfiltration
+rule_type: single
+enabled: true
+mitre_attack:
+  - T1048.003
+  - T1568.002
+tags:
+  - dns
+  - entropy
+  - behavioral
+  - exfiltration
+match:
+  metadata.dns_entropy:
+    gte: 3.5
+  metadata.subdomain_length:
+    gte: 20
+false_positives:
+  - CDN verification records, DKIM keys, or cloud telemetry endpoints embedding random UUIDs.
+response_guidance:
+  - Inspect query frequency and TXT/NULL record volumes from the source host.
+  - Check whether the parent domain is newly registered or categorized as suspicious.
+  - Block confirmed tunneling domains at the DNS resolver or firewall.

@@ -1,0 +1,24 @@
+id: wazuh_high_severity
+title: Wazuh High-Severity Alert Correlated
+description: Surfaces high- and critical-severity alerts forwarded from Wazuh agents (rule level >= 10) for unified cross-source triage and timeline correlation.
+severity: high
+category: EDR / Host
+rule_type: single
+enabled: true
+source_types:
+  - wazuh
+mitre_attack:
+  - T1098.004
+  - T1071
+tags:
+  - wazuh
+  - host
+  - syscheck
+match:
+  metadata.wazuh_level:
+    gte: 10
+false_positives:
+  - Authorized configuration changes triggering syscheck file-integrity alerts.
+response_guidance:
+  - Cross-reference the Wazuh rule ID and full_log payload in the investigation drawer.
+  - Correlate host activity with network (Zeek) and authentication logs in the same window.

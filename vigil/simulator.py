@@ -14,6 +14,7 @@ SCENARIOS = {
     "web_intrusion": "Web Recon -> SQLi / XSS / Path Traversal Chain",
     "malware_c2": "PowerShell Dropper -> Malware Alert -> C2 Beaconing",
     "port_scan": "Internal/External Zeek Port Scan + CIDR Intel Hit",
+    "dns_tunnel": "High-Entropy DNS Tunneling + Wazuh Host Alert",
     "all": "Full Multi-Stage Demo Dataset (All Scenarios + Baseline Noise)",
 }
 
@@ -233,6 +234,44 @@ def _port_scan_events(base_ts: datetime) -> list[tuple[str, str]]:
     return items
 
 
+def _dns_tunnel_and_wazuh_events(base_ts: datetime) -> list[tuple[str, str]]:
+    return [
+        (
+            "endpoint_json",
+            json.dumps(
+                {
+                    "timestamp": base_ts.isoformat(),
+                    "host": "prod-web-01",
+                    "src_ip": "172.16.5.19",
+                    "action": "dns_query",
+                    "outcome": "info",
+                    "domain": "x9f3k8m2q7v4p1z6n5r8w0t3y2b4d7h.c2-beacon.bad.example",
+                    "message": "High-entropy encoded DNS TXT query observed from internal host",
+                }
+            ),
+        ),
+        (
+            "wazuh",
+            json.dumps(
+                {
+                    "timestamp": (base_ts + timedelta(seconds=18)).isoformat(),
+                    "rule": {
+                        "id": "100304",
+                        "level": 11,
+                        "description": "Unauthorized SSH authorized_keys modification detected",
+                        "groups": ["syscheck", "persistence"],
+                        "mitre": {"id": ["T1098.004"], "tactic": ["Persistence"]},
+                    },
+                    "agent": {"id": "002", "name": "bastion-01", "ip": "10.0.10.2"},
+                    "decoder": {"name": "syscheck"},
+                    "data": {"srcip": "198.51.100.44", "dstuser": "admin"},
+                    "full_log": "File '/home/admin/.ssh/authorized_keys' checksum changed",
+                }
+            ),
+        ),
+    ]
+
+
 def run_scenario(engine: DetectionEngine, scenario: str = "all", *, seed: int | None = None) -> dict[str, Any]:
     """Generate and ingest realistic security events for a named scenario."""
     rng = random.Random(seed if seed is not None else random.randint(1, 10_000_000))
@@ -250,10 +289,12 @@ def run_scenario(engine: DetectionEngine, scenario: str = "all", *, seed: int | 
         # Place multi-stage incidents across distinct recent buckets so charts show real spikes
         scenario_specs = [
             (now - timedelta(hours=14), _port_scan_events),
+            (now - timedelta(hours=11), _dns_tunnel_and_wazuh_events),
             (now - timedelta(hours=9), _web_intrusion_events),
             (now - timedelta(hours=5), _malware_c2_events),
             (now - timedelta(hours=2), _ssh_compromise_events),
             (now - timedelta(minutes=25), _web_intrusion_events),
+            (now - timedelta(minutes=12), _dns_tunnel_and_wazuh_events),
             (now - timedelta(minutes=8), _malware_c2_events),
             (now - timedelta(minutes=3), _ssh_compromise_events),
         ]
@@ -272,6 +313,9 @@ def run_scenario(engine: DetectionEngine, scenario: str = "all", *, seed: int | 
     elif scenario == "port_scan":
         for idx, (stype, line) in enumerate(_port_scan_events(now - timedelta(seconds=40))):
             batch.append((now - timedelta(seconds=40 - idx), stype, line))
+    elif scenario == "dns_tunnel":
+        for idx, (stype, line) in enumerate(_dns_tunnel_and_wazuh_events(now - timedelta(seconds=30))):
+            batch.append((now - timedelta(seconds=30 - idx), stype, line))
     else:
         raise ValueError(f"Unknown scenario '{scenario}'. Valid: {', '.join(SCENARIOS)}")
 

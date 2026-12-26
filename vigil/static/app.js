@@ -2,7 +2,7 @@
  * Vigil Threat Detection Engine — Frontend Controller (Vanilla ES Modules).
  */
 
-import { renderTimeseriesChart } from "/static/charts.js";
+import { renderSeverityDonut, renderTimeseriesChart } from "/static/charts.js";
 
 const VIEW_META = {
   overview: { title: "Threat Overview", subtitle: "Real-time collection, correlation, and triage" },
@@ -172,7 +172,23 @@ async function loadOverview() {
     document.getElementById("kpi-avg-risk").textContent = String(dash.avg_risk_score);
     document.getElementById("kpi-rules-enabled").textContent = `${dash.rules_enabled}/${dash.rules_total}`;
 
+    // Populate live 5-stage pipeline ribbon
+    document.getElementById("pipe-collect").textContent = `${fmtCompact(dash.total_events)} events`;
+    document.getElementById("pipe-analyze").textContent = `${fmtCompact(dash.intel_hits)} IOC hits`;
+    document.getElementById("pipe-detect").textContent = `${dash.rules_enabled}/${dash.rules_total} rules`;
+    document.getElementById("pipe-alert").textContent = `${fmtCompact(dash.correlated_alerts)} correlated`;
+    document.getElementById("pipe-investigate").textContent = `${fmtCompact(dash.open_alerts)} open`;
+
     renderTimeseriesChart(document.getElementById("timeseries-chart"), dash.timeseries);
+    const donutEl = document.getElementById("severity-donut");
+    renderSeverityDonut(donutEl, dash.severity_counts);
+    donutEl.querySelectorAll(".donut-legend-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        document.getElementById("alerts-filter-severity").value = row.dataset.sev || "";
+        switchView("alerts");
+      });
+    });
+
     renderThreatBars(dash.top_threat_types, dash.total_alerts);
     renderTopSources(dash.top_sources);
     renderMitreCloud(dash.top_mitre);
@@ -223,9 +239,9 @@ function renderTopSources(sources) {
   el.innerHTML = sources
     .map(
       (s) => `
-      <div class="compact-row clickable" data-ip="${escapeHtml(s.src_ip)}">
-        <span class="mono">${escapeHtml(s.src_ip)}</span>
-        <span class="compact-row-meta">${s.alert_count} alerts · max ${s.max_risk}</span>
+      <div class="compact-row source-ip-row clickable" data-ip="${escapeHtml(s.src_ip)}">
+        <span class="mono" style="color:var(--text-primary);font-weight:500">${escapeHtml(s.src_ip)}</span>
+        <span class="compact-row-meta">${s.alert_count} alerts · max risk ${s.max_risk}</span>
       </div>
     `
     )
@@ -262,6 +278,7 @@ function renderSourcesBreakdown(sources) {
     access_log: "Nginx / Apache",
     endpoint_json: "Endpoint JSON",
     zeek_conn: "Zeek conn.log",
+    wazuh: "Wazuh alerts.json",
   };
   el.innerHTML = sources
     .map(
@@ -634,7 +651,7 @@ async function loadRules() {
           <p class="rule-desc">${escapeHtml(r.description)}</p>
           <div class="rule-meta-row">
             <span class="badge sev-${escapeHtml(r.severity)}">${escapeHtml(r.severity)}</span>
-            <span class="badge status-false_positive">${escapeHtml(r.rule_type)}</span>
+            <span class="badge rule-type-${escapeHtml(r.rule_type)}">${escapeHtml(r.rule_type)}</span>
             <span style="font-size:11.5px;color:var(--text-muted)">${escapeHtml(r.category)}</span>
           </div>
           <div class="rule-card-foot">
@@ -1053,6 +1070,20 @@ function bindEvents() {
     if (e.key === "Escape") {
       closeDrawer();
       closeModal();
+      return;
+    }
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    const viewOrder = ["overview", "alerts", "events", "rules", "intel", "ingest"];
+    const idx = Number(e.key) - 1;
+    if (idx >= 0 && idx < viewOrder.length) {
+      switchView(viewOrder[idx]);
+    } else if (e.key === "/") {
+      const activeSearch = document.querySelector(".view.active input[type='search']");
+      if (activeSearch) {
+        e.preventDefault();
+        activeSearch.focus();
+      }
     }
   });
 
