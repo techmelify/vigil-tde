@@ -36,14 +36,9 @@
 
 ## 5-Stage Pipeline
 
-```mermaid
-flowchart LR
-    A["1. COLLECT<br/>auth.log · Nginx · Zeek<br/>Wazuh · Endpoint JSON"] -->
-    B["2. ANALYZE<br/>Normalize · IOC Intel<br/>DNS Entropy · Obfuscation"] -->
-    C["3. DETECT<br/>YAML Signatures · Thresholds<br/>Sequences · Anomalies"] -->
-    D["4. ALERT<br/>Dedup · Risk Score (0-100)<br/>Webhooks · ELK · Metrics"] -->
-    E["5. INVESTIGATE<br/>Live SSE Dashboard<br/>Timeline · Notes · Export"]
-```
+<p align="center">
+  <img src="docs/assets/pipeline-diagram.svg" alt="Vigil TDE 5-Stage Detection Pipeline: Collect, Analyze, Detect, Alert, Investigate" width="100%" />
+</p>
 
 For the full sequence diagram and module breakdown, see **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 

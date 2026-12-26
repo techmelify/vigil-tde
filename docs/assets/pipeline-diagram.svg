@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 196" width="1120" height="196" role="img" aria-label="Vigil TDE 5-Stage Detection Pipeline: Collect, Analyze, Detect, Alert, Investigate">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#0b0e12"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#171e28"/>
+      <stop offset="100%" stop-color="#121720"/>
+    </linearGradient>
+    <linearGradient id="accentGlow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e53935" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#e53935" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#e53935" stop-opacity="0"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8 5 L 1 8.5 z" fill="#e53935"/>
+    </marker>
+    <style>
+      .num { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 700; fill: #fca5a5; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; fill: #f1f5f9; }
+      .body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; font-size: 11.5px; font-weight: 400; fill: #94a3b8; }
+      .muted { font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; font-size: 10.5px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="0.5" y="0.5" width="1119" height="195" rx="14" fill="url(#bg)" stroke="#1f2937" stroke-width="1"/>
+  <rect x="28" y="0.5" width="1064" height="1.5" fill="url(#accentGlow)"/>
+
+  <!-- STAGE 1: COLLECT -->
+  <g transform="translate(24, 26)">
+    <rect x="0" y="0" width="192" height="144" rx="10" fill="url(#card)" stroke="#263141" stroke-width="1"/>
+    <rect x="16" y="16" width="28" height="22" rx="6" fill="rgba(229,57,53,0.16)" stroke="rgba(229,57,53,0.28)" stroke-width="1"/>
+    <text x="30" y="30.5" text-anchor="middle" class="num">01</text>
+    <text x="54" y="31" class="title">COLLECT</text>
+    <line x1="16" y1="50" x2="176" y2="50" stroke="#1e293b" stroke-width="1"/>
+    <text x="16" y="72" class="body">Linux auth.log / syslog</text>
+    <text x="16" y="91" class="body">Nginx &amp; Apache CLF</text>
+    <text x="16" y="110" class="body">Zeek conn.log (TSV/JSON)</text>
+    <text x="16" y="129" class="body">Wazuh &amp; Endpoint JSON</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="216" y1="98" x2="241" y2="98" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- STAGE 2: ANALYZE -->
+  <g transform="translate(244, 26)">
+    <rect x="0" y="0" width="192" height="144" rx="10" fill="url(#card)" stroke="#263141" stroke-width="1"/>
+    <rect x="16" y="16" width="28" height="22" rx="6" fill="rgba(229,57,53,0.16)" stroke="rgba(229,57,53,0.28)" stroke-width="1"/>
+    <text x="30" y="30.5" text-anchor="middle" class="num">02</text>
+    <text x="54" y="31" class="title">ANALYZE</text>
+    <line x1="16" y1="50" x2="176" y2="50" stroke="#1e293b" stroke-width="1"/>
+    <text x="16" y="72" class="body">Canonical Event Schema</text>
+    <text x="16" y="91" class="body">Threat Intel IOC Lookup</text>
+    <text x="16" y="110" class="body">DNS Shannon Entropy</text>
+    <text x="16" y="129" class="body">Obfuscation Scoring</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="436" y1="98" x2="461" y2="98" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- STAGE 3: DETECT -->
+  <g transform="translate(464, 26)">
+    <rect x="0" y="0" width="192" height="144" rx="10" fill="url(#card)" stroke="#263141" stroke-width="1"/>
+    <rect x="16" y="16" width="28" height="22" rx="6" fill="rgba(229,57,53,0.16)" stroke="rgba(229,57,53,0.28)" stroke-width="1"/>
+    <text x="30" y="30.5" text-anchor="middle" class="num">03</text>
+    <text x="54" y="31" class="title">DETECT</text>
+    <line x1="16" y1="50" x2="176" y2="50" stroke="#1e293b" stroke-width="1"/>
+    <text x="16" y="72" class="body">16 MITRE YAML Rules</text>
+    <text x="16" y="91" class="body">Sliding-Window Thresholds</text>
+    <text x="16" y="110" class="body">Multi-Stage Sequences</text>
+    <text x="16" y="129" class="body">Rate Spike Anomalies</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="656" y1="98" x2="681" y2="98" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- STAGE 4: ALERT -->
+  <g transform="translate(684, 26)">
+    <rect x="0" y="0" width="192" height="144" rx="10" fill="url(#card)" stroke="#263141" stroke-width="1"/>
+    <rect x="16" y="16" width="28" height="22" rx="6" fill="rgba(229,57,53,0.16)" stroke="rgba(229,57,53,0.28)" stroke-width="1"/>
+    <text x="30" y="30.5" text-anchor="middle" class="num">04</text>
+    <text x="54" y="31" class="title">ALERT</text>
+    <line x1="16" y1="50" x2="176" y2="50" stroke="#1e293b" stroke-width="1"/>
+    <text x="16" y="72" class="body">Fingerprint Deduplication</text>
+    <text x="16" y="91" class="body">Explainable Risk (0–100)</text>
+    <text x="16" y="110" class="body">Slack · Discord · ELK</text>
+    <text x="16" y="129" class="body">Prometheus /metrics</text>
+  </g>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="876" y1="98" x2="901" y2="98" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- STAGE 5: INVESTIGATE -->
+  <g transform="translate(904, 26)">
+    <rect x="0" y="0" width="192" height="144" rx="10" fill="url(#card)" stroke="#263141" stroke-width="1"/>
+    <rect x="16" y="16" width="28" height="22" rx="6" fill="rgba(229,57,53,0.16)" stroke="rgba(229,57,53,0.28)" stroke-width="1"/>
+    <text x="30" y="30.5" text-anchor="middle" class="num">05</text>
+    <text x="54" y="31" class="title">INVESTIGATE</text>
+    <line x1="16" y1="50" x2="176" y2="50" stroke="#1e293b" stroke-width="1"/>
+    <text x="16" y="72" class="body">Live SSE SOC Dashboard</text>
+    <text x="16" y="91" class="body">Event Correlation Timeline</text>
+    <text x="16" y="110" class="body">Playbooks &amp; Analyst Notes</text>
+    <text x="16" y="129" class="body">JSON Incident Export</text>
+  </g>
+</svg>
